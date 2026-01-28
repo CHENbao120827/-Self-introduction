@@ -1,0 +1,419 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极客个人名牌</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&amp;family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-blue': '#00f3ff',
+                        'neon-purple': '#b200ff',
+                        'neon-pink': '#ff00c8',
+                        'neon-green': '#00ff9d',
+                        'neon-yellow': '#fffb00',
+                        'dark-bg': '#0d0221',
+                        'card-bg': '#16073a',
+                    },
+                    fontFamily: {
+                        'code': ['Orbitron', 'Consolas', 'Monaco', 'monospace'],
+                        'orbitron': ['Orbitron', 'sans-serif'],
+                        'chinese': ['Noto Sans SC', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'scan': 'scan 4s linear infinite',
+                        'typing': 'typing 3.5s steps(40, end)',
+                        'blink': 'blink .7s infinite',
+                        'spin-slow': 'spin-slow 10s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px rgba(0, 243, 255, 0.5), 0 0 10px rgba(0, 243, 255, 0.3)' },
+                            '100%': { boxShadow: '0 0 10px rgba(0, 243, 255, 0.8), 0 0 20px rgba(0, 243, 255, 0.6), 0 0 30px rgba(0, 243, 255, 0.4)' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        },
+                        typing: {
+                            'from': { width: '0' },
+                            'to': { width: '100%' }
+                        },
+                        blink: {
+                            'from, to': { opacity: '1' },
+                            '50%': { opacity: '0' }
+                        },
+                        'spin-slow': {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-neon-blue {
+                text-shadow: 0 0 5px rgba(0, 243, 255, 0.7), 0 0 10px rgba(0, 243, 255, 0.5);
+            }
+            .text-shadow-neon-purple {
+                text-shadow: 0 0 5px rgba(178, 0, 255, 0.7), 0 0 10px rgba(178, 0, 255, 0.5);
+            }
+            .text-shadow-neon-pink {
+                text-shadow: 0 0 5px rgba(255, 0, 200, 0.7), 0 0 10px rgba(255, 0, 200, 0.5);
+            }
+            .border-glow-blue {
+                box-shadow: 0 0 5px rgba(0, 243, 255, 0.7), 0 0 10px rgba(0, 243, 255, 0.5), inset 0 0 5px rgba(0, 243, 255, 0.7);
+            }
+            .border-glow-purple {
+                box-shadow: 0 0 5px rgba(178, 0, 255, 0.7), 0 0 10px rgba(178, 0, 255, 0.5), inset 0 0 5px rgba(178, 0, 255, 0.7);
+            }
+            .border-glow-pink {
+                box-shadow: 0 0 5px rgba(255, 0, 200, 0.7), 0 0 10px rgba(255, 0, 200, 0.5), inset 0 0 5px rgba(255, 0, 200, 0.7);
+            }
+            .grid-bg {
+                background-size: 40px 40px;
+                background-image: 
+                    linear-gradient(to right, rgba(0, 243, 255, 0.1) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 243, 255, 0.1) 1px, transparent 1px);
+            }
+            .bg-grid-pattern {
+                background-size: 8px 8px;
+                background-image: 
+                    linear-gradient(to right, rgba(0, 243, 255, 0.3) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 243, 255, 0.3) 1px, transparent 1px);
+            }
+            .scanline {
+                position: absolute;
+                width: 100%;
+                height: 5px;
+                background: rgba(0, 243, 255, 0.1);
+                z-index: 1;
+            }
+            .card-transform {
+                transform: none;
+                transition: all 0.3s ease;
+                font-family: 'Orbitron', 'sans-serif';
+            }
+
+            .particle {
+                position: absolute;
+                pointer-events: none;
+                background-color: rgba(0, 243, 255, 0.8);
+                border-radius: 50%;
+                z-index: 100;
+            }
+            .code-block {
+                position: absolute;
+                font-family: 'Orbitron', 'Consolas', 'Monaco', monospace;                white-space: nowrap;
+                overflow: hidden;
+                border-right: 2px solid;
+                animation: typing 3.5s steps(40, end), blink .75s step-end infinite;
+            }
+            .font-chinese-custom {
+                font-family: 'Noto Sans SC', sans-serif !important;
+            }
+            .font-orbitron-custom {
+                font-family: 'Orbitron', sans-serif !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark-bg min-h-screen overflow-x-hidden font-chinese-custom relative">
+    <!-- 网格背景 -->
+    <div class="grid-bg fixed inset-0 z-0"></div>
+    
+    <!-- 扫描线效果 -->
+    <div class="scanline animate-scan"></div>
+    
+    <!-- 粒子效果容器 -->
+    <div id="particles-container" class="fixed inset-0 pointer-events-none z-10"></div>
+    
+    <!-- 随机代码片段 -->
+    <div id="code-snippets" class="fixed inset-0 pointer-events-none z-0"></div>
+    
+    <!-- 主内容区 -->
+    <div class="container mx-auto px-4 py-8 sm:py-16 relative z-20 flex justify-center items-center min-h-screen">
+        <!-- 个人名牌卡片 -->
+        <div id="profile-card" class="card-transform bg-card-bg rounded-lg w-[80vmin] max-w-md sm:max-w-lg overflow-hidden border border-neon-blue relative animate-float mx-auto">
+            
+            
+            <!-- 卡片内容 -->
+            <div id="card-content" class="p-6 transition-all duration-500">
+                <!-- 头像区域 -->
+                <div class="flex justify-center mb-6">
+                    <div class="relative">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-neon-blue/30 to-neon-purple/30 border-2 border-neon-blue border-glow-blue flex items-center justify-center overflow-hidden">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/9eafb4bb69664bb2a29c54086e50f46a~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202601282140099A169D73DF0CE9254436&amp;rrcfp=f06b921b&amp;x-expires=1772199618&amp;x-signature=Z2eqU9ApcGGg3cDqp0L13M7hjQc%3D" alt="Boy with laptop" class="w-full h-full object-cover">
+                        </div>
+
+                    </div>
+                </div>
+                
+                <!-- 个人信息 -->
+                <div class="text-center mb-6">
+                    <h1 class="text-white text-xl sm:text-2xl font-bold mb-1 text-shadow-neon-blue font-chinese-custom">陈震轩</h1>
+                    <p class="text-white text-sm font-bold text-shadow-neon-blue font-orbitron-custom">Chen Zhenxuan</p>
+                </div>
+                
+                <!-- 职位和信息 -->
+                <div class="space-y-3 mb-8">
+                    <div class="flex items-center text-gray-300">
+                        <i class="fa fa-briefcase text-neon-blue w-5 text-center mr-3"></i>
+                        <div class="flex items-center">
+                            <span class="font-chinese-custom">初中牲</span>
+                            <span class="text-xs text-gray-500 ml-3 font-orbitron-custom">Student-Junior High</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-300">
+                        <i class="fa fa-map-marker text-neon-purple w-5 text-center mr-3"></i>
+                        <div class="flex items-center">
+                            <span class="font-chinese-custom">陕西-西安</span>
+                            <span class="text-xs text-gray-500 ml-3 font-orbitron-custom">Shaanxi-Xi'an</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-300">
+                        <i class="fa fa-calendar text-neon-pink w-5 text-center mr-3"></i>
+                        <div class="flex items-center">
+                            <span class="font-chinese-custom">2012-08-♢♢</span>
+                            <span class="text-xs text-gray-500 ml-3 font-orbitron-custom">You guess !</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-300">
+                        <i class="fa fa-envelope text-amber-400 w-5 text-center mr-3"></i>
+                        <span class="font-orbitron-custom">chenzx_0827 @ qq.com</span>
+                    </div>
+                    <div class="flex items-center text-gray-300">
+                        <i class="fa fa-phone text-neon-green w-5 text-center mr-3"></i>
+                        <span class="font-orbitron-custom">+86 188 0926 2185</span>
+                    </div>
+                </div>
+                
+                <!-- 特长标签 -->
+                <div class="mb-6">
+                    <h2 class="text-white text-lg mb-3 flex items-center">
+                        <i class="fa fa-star text-neon-blue w-5 text-center mr-3"></i>特长
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 sm:px-3 py-1 bg-neon-blue/10 text-neon-blue rounded-full text-xs sm:text-sm border border-neon-blue/30 hover:bg-neon-blue/20 transition-colors">C++</span>
+                        <span class="px-3 py-1 bg-neon-blue/10 text-neon-blue rounded-full text-sm border border-neon-blue/30 hover:bg-neon-blue/20 transition-colors">Python</span>
+                        <span class="px-3 py-1 bg-neon-blue/10 text-neon-blue rounded-full text-sm border border-neon-blue/30 hover:bg-neon-blue/20 transition-colors">Photography</span>
+                    </div>
+                </div>
+                
+                <!-- 兴趣标签 -->
+                <div class="mb-6">
+                    <h2 class="text-white text-lg mb-3 flex items-center">
+                        <i class="fa fa-heart text-neon-purple w-5 text-center mr-3"></i>兴趣
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-neon-purple/10 text-neon-purple rounded-full text-sm border border-neon-purple/30 hover:bg-neon-purple/20 transition-colors">Mathematics</span>
+                        <span class="px-3 py-1 bg-neon-purple/10 text-neon-purple rounded-full text-sm border border-neon-purple/30 hover:bg-neon-purple/20 transition-colors">Physics</span>
+                    </div>
+                </div>
+                
+                <!-- 性格标签 -->
+                <div class="mb-8">
+                    <h2 class="text-white text-lg mb-3 flex items-center">
+                        <i class="fa fa-user text-neon-pink w-5 text-center mr-3"></i>性格
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-neon-pink/10 text-neon-pink rounded-full text-sm border border-neon-pink/30 hover:bg-neon-pink/20 transition-colors">Creative</span>
+                        <span class="px-3 py-1 bg-neon-pink/10 text-neon-pink rounded-full text-sm border border-neon-pink/30 hover:bg-neon-pink/20 transition-colors">Hardworking</span>
+                        <span class="px-3 py-1 bg-neon-pink/10 text-neon-pink rounded-full text-sm border border-neon-pink/30 hover:bg-neon-pink/20 transition-colors">Kind</span>
+                    </div>
+                </div>
+                
+                <!-- 社交连接 -->
+
+                
+
+            </div>
+            
+            
+        </div>
+    </div>
+
+    <script>
+        
+        
+        // 粒子跟随效果
+        const particlesContainer = document.getElementById('particles-container');
+        let particles = [];
+        
+        document.addEventListener('mousemove', (e) => {
+            // 创建新粒子
+            createParticles(e.clientX, e.clientY, 3, true);
+            
+            // 更新现有粒子
+            updateParticles();
+        });
+        
+        function createParticles(x, y, count, isFollower = true) {
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // 随机大小
+                const size = Math.random() * 4 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // 位置
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                // 随机使用多种霓虹颜色
+                const colors = [
+                    'rgba(0, 243, 255, 0.8)',   // 霓虹蓝
+                    'rgba(178, 0, 255, 0.8)',   // 霓虹紫
+                    'rgba(255, 0, 200, 0.8)',   // 霓虹粉
+                    'rgba(0, 255, 157, 0.8)',   // 霓虹绿
+                    'rgba(255, 251, 0, 0.8)'    // 霓虹黄
+                ];
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                particlesContainer.appendChild(particle);
+                
+                // 粒子数据
+                const particleData = {
+                    element: particle,
+                    x: x,
+                    y: y,
+                    size: size,
+                    speedX: (Math.random() - 0.5) * 2,
+                    speedY: (Math.random() - 0.5) * 2,
+                    life: 30,
+                    maxLife: 30
+                };
+                
+                particles.push(particleData);
+            }
+        }
+        
+        function updateParticles() {
+            // 过滤掉已死亡的粒子
+            particles = particles.filter(particle => {
+                // 更新位置
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+                
+                // 更新生命周期
+                particle.life--;
+                
+                // 更新透明度
+                const alpha = particle.life / particle.maxLife;
+                particle.element.style.opacity = alpha;
+                
+                // 更新位置
+                particle.element.style.left = `${particle.x}px`;
+                particle.element.style.top = `${particle.y}px`;
+                
+                // 如果生命周期结束，移除元素
+                if (particle.life <= 0) {
+                    particle.element.remove();
+                    return false;
+                }
+                
+                return true;
+            });
+        }
+        
+        // 定期清理粒子
+        setInterval(updateParticles, 30);
+        
+        // 生成随机代码片段
+        const codeSnippetsContainer = document.getElementById('code-snippets');
+        const codeSamples = [
+            'function hackTheMatrix() { return reality.isAnIllusion(); }',
+            'const neon = { blue: 0x00f3ff, purple: 0xb200ff, pink: 0xff00c8 };',
+            'while (true) { createSomethingAwesome(); }',
+            'console.log("Geek mode activated");',
+            'class NeuralNetwork { constructor() { this.consciousness = true; } }',
+            'const quantum = new Promise((resolve) => resolve(superposition));',
+            'for (let i = 0; i < infinity; i++) { innovate(); }',
+            'import { future, tech, code } from \'cyberpunk\';',
+            'const binary = [0,1,0,1,1,0,0,1].map(b => b ? "🧠" : "💻");',
+            'async function exploreUniverse() { await findAliens(); }'
+        ];
+        
+        const codeColors = [
+            'text-neon-blue',
+            'text-neon-purple',
+            'text-neon-pink'
+        ];
+        
+        function createCodeSnippets() {
+            // 清除现有代码片段
+            codeSnippetsContainer.innerHTML = '';
+            
+            // 根据屏幕宽度确定代码片段数量
+            const count = window.innerWidth < 768 ? 4 : 8;
+            
+            // 将屏幕分成网格，确保代码片段分布均匀
+            const gridSize = Math.ceil(Math.sqrt(count));
+            const cellWidth = 100 / gridSize;
+            const cellHeight = 100 / gridSize;
+            
+            // 创建代码片段
+            for (let i = 0; i < count; i++) {
+                const codeBlock = document.createElement('div');
+                codeBlock.classList.add('code-block', 'text-opacity-40');
+                
+                // 随机选择代码和颜色
+                const code = codeSamples[Math.floor(Math.random() * codeSamples.length)];
+                const colorClass = codeColors[Math.floor(Math.random() * codeColors.length)];
+                codeBlock.classList.add(colorClass);
+                
+                // 设置内容
+                codeBlock.textContent = code;
+                
+                // 计算网格位置
+                const gridX = i % gridSize;
+                const gridY = Math.floor(i / gridSize);
+                
+                // 在网格内随机偏移，确保分布均匀
+                const left = gridX * cellWidth + Math.random() * (cellWidth - 20) + 5; // 5% to 95%
+                const top = gridY * cellHeight + Math.random() * (cellHeight - 20) + 5; // 5% to 95%
+                const fontSize = Math.random() * 8 + 10; // 10px to 18px
+                
+                codeBlock.style.left = `${left}%`;
+                codeBlock.style.top = `${top}%`;
+                codeBlock.style.fontSize = `${fontSize}px`;
+                
+                // 随机延迟动画
+                const delay = Math.random() * 5;
+                codeBlock.style.animationDelay = `${delay}s`;
+                
+                codeSnippetsContainer.appendChild(codeBlock);
+            }
+        }
+        
+        // 初始创建代码片段
+        createCodeSnippets();
+        
+        // 窗口大小改变时重新生成代码片段
+        window.addEventListener('resize', createCodeSnippets);
+        
+        // 定期更新代码片段
+        setInterval(createCodeSnippets, 15000);
+    </script>
+
+</body></html>
